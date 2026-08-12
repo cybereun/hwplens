@@ -1,0 +1,9 @@
+HwpLens v1.0.4
+
+- Added Windows automatic update checks through GitHub Releases.
+- Shows a prompt before downloading an available update.
+- Shows a restart prompt after the update has downloaded.
+- Added `latest.yml` and blockmap publishing assets for differential updates.
+- Added a GitHub Actions workflow for future `v*` release tags.
+
+Important: Existing v1.0.3 installations need to install v1.0.4 once manually. Automatic updates are available from v1.0.4 onward.

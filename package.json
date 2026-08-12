@@ -1,17 +1,19 @@
 {
   "name": "hwplens",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "HWP Document Explorer & Previewer",
   "main": "main.js",
   "scripts": {
     "setup": "node setup.js",
     "start": "electron .",
     "dev": "nodemon server.js",
+    "test": "node --test",
     "dist": "electron-builder"
   },
   "dependencies": {
-    "express": "^4.19.2",
-    "@rhwp/core": "^0.7.15"
+    "@rhwp/core": "^0.7.15",
+    "electron-updater": "^6.8.9",
+    "express": "^4.19.2"
   },
   "devDependencies": {
     "electron": "^30.0.0",
@@ -24,21 +26,27 @@
     "directories": {
       "output": "dist"
     },
+    "artifactName": "HwpLens-Setup-${version}.${ext}",
     "win": {
       "target": "nsis",
-      "icon": "build/icon.ico"
+      "icon": "public/icons/icon.ico"
     },
     "nsis": {
       "oneClick": false,
       "language": "1042",
       "allowToChangeInstallationDirectory": true,
       "runAfterFinish": true,
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerSidebar": "build/installerSidebar.bmp",
-      "installerHeader": "build/installerHeader.bmp",
+      "installerIcon": "public/icons/icon.ico",
+      "uninstallerIcon": "public/icons/icon.ico",
       "license": "license.txt"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "cybereun",
+        "repo": "hwplens"
+      }
+    ]
   },
   "type": "commonjs",
   "author": "Gogo_Lebi"

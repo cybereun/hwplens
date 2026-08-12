@@ -1,7 +1,10 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, dialog } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
+const { configureAutoUpdater } = require('./updater');
 
 let mainWindow;
+let updateManager;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -31,6 +34,27 @@ function createWindow() {
   });
 }
 
+function initializeAutoUpdates() {
+  // Development runs use `electron .` and do not have release metadata.
+  if (!app.isPackaged || process.platform !== 'win32') {
+    return;
+  }
+
+  updateManager = configureAutoUpdater({
+    updater: autoUpdater,
+    dialog,
+    getMainWindow: () => mainWindow,
+    logger: console
+  });
+
+  // Let the local server and the first window finish loading before checking.
+  setTimeout(() => {
+    if (updateManager) {
+      updateManager.checkForUpdates();
+    }
+  }, 4000);
+}
+
 const gotTheLock = app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
@@ -47,6 +71,7 @@ if (!gotTheLock) {
 
   app.whenReady().then(() => {
     createWindow();
+    initializeAutoUpdates();
 
     app.on('activate', function () {
       if (mainWindow === null) createWindow();

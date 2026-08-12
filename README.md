@@ -65,8 +65,14 @@ HwpLens는 개발자용 로컬 웹 서버 환경 구동과 엔드유저용 실�
    ```bash
    npm run dist
    ```
-3. 빌드가 완료되면 `HwpLens_Build/dist/` 경로에 **`HwpLens Setup 1.0.0.exe`** 설치 파일이 생성됩니다.
+3. 빌드가 완료되면 `HwpLens_Build/dist/` 경로에 **`HwpLens-Setup-1.0.4.exe`** 설치 파일이 생성됩니다.
 4. 이 설치 파일을 더블클릭하여 PC에 영구 설치한 후, 바탕화면 바로가기 아이콘을 통해 단독 데스크톱 앱으로 편리하게 구동할 수 있습니다.
+
+### 3.3 자동 업데이트
+
+설치된 HwpLens는 실행할 때 GitHub Releases의 최신 버전을 확인합니다. 새 버전이 있으면 다운로드 여부를 묻고, 다운로드가 끝나면 재시작하여 설치할 수 있습니다. 업데이트 파일은 GitHub Release의 `latest.yml`과 `.blockmap`을 사용합니다.
+
+v1.0.3 설치본에는 업데이트 기능이 포함되어 있지 않으므로 v1.0.4를 한 번 수동 설치해야 합니다. v1.0.4부터 설치된 앱은 이후 릴리즈를 자동으로 확인합니다. 앞으로는 버전을 올린 뒤 `v1.0.5`와 같은 태그를 GitHub에 push하면 `.github/workflows/release.yml`이 Windows 설치파일과 업데이트 메타데이터를 자동으로 릴리즈에 업로드합니다.
 
 ---
 
