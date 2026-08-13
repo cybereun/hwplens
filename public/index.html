@@ -27,7 +27,7 @@
         </div>
         <div class="toolbar-divider-v"></div>
         <div class="toolbar-section">
-          <button id="btnNew" class="toolbar-btn disabled" title="새로 만들기"><i data-lucide="plus"></i> <span>새로 만들기</span></button>
+          <button id="btnNew" class="toolbar-btn" title="새 폴더 만들기"><i data-lucide="plus"></i> <span>새로 만들기</span></button>
         </div>
         <div class="toolbar-divider-v"></div>
         <div class="toolbar-section">
@@ -72,7 +72,23 @@
         <!-- 검색 상자 -->
         <div class="search-box-container">
           <i data-lucide="search" class="search-icon"></i>
-          <input type="text" id="searchInput" placeholder="내 PC 검색" title="검색">
+          <input type="text" id="searchInput" placeholder="파일명·문서 본문 검색" title="파일명·문서 본문 검색">
+          <button id="btnSearchOptions" class="search-index-btn" title="본문 검색 옵션"><i data-lucide="sliders-horizontal"></i></button>
+          <button id="btnDocumentIndexSettings" class="search-index-btn" title="색인 설정"><i data-lucide="settings-2"></i></button>
+          <button id="btnIndexDocuments" class="search-index-btn" title="변경된 문서 색인 및 자동 감시 시작"><i data-lucide="database"></i></button>
+        </div>
+        <div id="documentSearchOptions" class="document-search-options hidden" role="dialog" aria-label="본문 검색 옵션">
+          <label><input type="checkbox" id="searchExactPhrase"> 정확한 구문</label>
+          <label>확장자
+            <select id="searchExtensionFilter">
+              <option value="">HWP/HWPX</option>
+              <option value=".hwp">HWP</option>
+              <option value=".hwpx">HWPX</option>
+            </select>
+          </label>
+          <label>수정일 이후 <input type="date" id="searchModifiedAfter"></label>
+          <label>검색 폴더 <input type="text" id="searchRootFilter" placeholder="현재 폴더"></label>
+          <button id="btnClearSearchOptions" type="button" class="search-option-clear">초기화</button>
         </div>
       </div>
     </header>
@@ -97,6 +113,19 @@
         <!-- 바로가기 / 즐겨찾기 그룹 컨테이너 -->
         <div id="quickAccessContainer" class="quick-access-container tree-children-container">
           <!-- JS에서 동적으로 바로가기 노드들 생성 주입 -->
+        </div>
+
+        <div class="sidebar-divider-h"></div>
+
+        <div class="tree-root recent-documents-header">
+          <div class="tree-node" style="padding-left: 12px; display: flex; align-items: center; width: 100%;">
+            <i data-lucide="history" class="node-icon root-icon" style="color: #64748b;"></i>
+            <span class="node-text" style="font-weight: 600;">최근 문서</span>
+            <button id="btnClearRecentDocuments" class="sidebar-inline-btn" title="최근 문서 지우기"><i data-lucide="x"></i></button>
+          </div>
+        </div>
+        <div id="recentDocumentsContainer" class="recent-documents-container tree-children-container">
+          <div class="tree-loading">최근 문서가 없습니다.</div>
         </div>
 
         <div class="sidebar-divider-h"></div>
@@ -149,6 +178,8 @@
 
       <!-- 3단 (우측): 한글 문서 미리보기 영역 (윈도우 미리보기 창) -->
       <main class="viewer-area">
+        <div id="documentTabs" class="document-tabs hidden" role="tablist" aria-label="열린 문서"></div>
+
         <!-- 웰컴 화면 (파일 선택 전 또는 문서 닫힌 상태) -->
         <div id="welcomeScreen" class="welcome-screen">
           <div class="welcome-card">
@@ -205,10 +236,28 @@
               <button id="btnFitWidth" class="btn-toolbar" title="너비 맞춤"><i data-lucide="maximize-2"></i></button>
             </div>
             <div class="toolbar-divider-v"></div>
+            <div class="toolbar-group document-search-controls">
+              <i data-lucide="search" class="toolbar-search-icon"></i>
+              <input id="docSearchInput" class="doc-search-input" type="search" placeholder="문서 내 검색" title="현재 문서 내 검색">
+              <span id="docSearchStatus" class="doc-search-status"></span>
+              <button id="btnDocSearchPrev" class="btn-toolbar" title="이전 검색 결과"><i data-lucide="chevron-up"></i></button>
+              <button id="btnDocSearchNext" class="btn-toolbar" title="다음 검색 결과"><i data-lucide="chevron-down"></i></button>
+            </div>
+            <div class="toolbar-divider-v"></div>
             <div class="toolbar-group document-actions">
+              <button id="btnCopyDocumentText" class="btn-toolbar" title="문서 텍스트 복사"><i data-lucide="copy"></i></button>
+              <button id="btnPrintDoc" class="btn-toolbar" title="인쇄"><i data-lucide="printer"></i></button>
+              <button id="btnExportPdf" class="btn-toolbar" title="PDF로 내보내기"><i data-lucide="file-down"></i></button>
+              <button id="btnCancelPageRender" class="btn-toolbar" title="페이지 렌더링 중지"><i data-lucide="square"></i></button>
+              <button id="btnBookmarkPage" class="btn-toolbar" title="현재 쪽 북마크 추가"><i data-lucide="bookmark-plus"></i></button>
+              <button id="btnToggleBookmarks" class="btn-toolbar" title="문서 북마크 보기"><i data-lucide="book-marked"></i></button>
               <button id="btnReloadDoc" class="btn-toolbar" title="문서 새로고침"><i data-lucide="refresh-cw"></i></button>
             </div>
           </div>
+
+          <div id="documentBookmarks" class="document-bookmarks hidden" aria-label="문서 북마크"></div>
+
+          <div id="pageThumbnails" class="page-thumbnails" aria-label="페이지 썸네일"></div>
 
           <!-- 뷰어 본문 뷰포트 (실제 SVG가 들어갈 영역) -->
           <div id="viewerViewport" class="viewer-viewport">
@@ -382,8 +431,81 @@
     </div>
   </div>
 
+  <!-- 파일 작업 충돌 선택창 -->
+  <div id="conflictModal" class="modal-overlay hidden">
+    <div class="properties-dialog operation-dialog">
+      <header class="modal-header">
+        <span class="modal-title"><i data-lucide="copy-check" class="modal-title-icon"></i> 파일 이름 충돌</span>
+        <button id="btnCloseConflict" class="modal-close-btn" title="취소"><i data-lucide="x"></i></button>
+      </header>
+      <div class="modal-content operation-dialog-content">
+        <p id="conflictMessage">같은 이름의 항목이 있습니다. 모든 충돌에 적용할 방법을 선택하십시오.</p>
+        <div id="conflictList" class="conflict-list"></div>
+      </div>
+      <footer class="modal-footer conflict-actions">
+        <button id="btnConflictOverwrite" class="modal-btn primary-btn">덮어쓰기</button>
+        <button id="btnConflictSkip" class="modal-btn">건너뛰기</button>
+        <button id="btnConflictRename" class="modal-btn">이름 변경</button>
+        <button id="btnConflictCancel" class="modal-btn">취소</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 파일 작업 진행률 -->
+  <div id="operationProgress" class="operation-progress hidden" role="status" aria-live="polite">
+    <div class="operation-progress-header">
+      <span id="operationProgressLabel">파일 작업 중...</span>
+      <span id="operationProgressPercent">0%</span>
+    </div>
+    <progress id="operationProgressBar" max="100" value="0"></progress>
+    <div class="operation-progress-footer">
+      <span id="operationProgressCurrent"></span>
+      <button id="btnCancelOperation" class="operation-cancel-btn">취소</button>
+    </div>
+  </div>
+
+  <div id="documentIndexProgress" class="operation-progress document-index-progress hidden" role="status" aria-live="polite">
+    <div class="operation-progress-header">
+      <span id="documentIndexProgressLabel">문서 본문 색인 중...</span>
+      <span id="documentIndexProgressPercent">0%</span>
+    </div>
+    <progress id="documentIndexProgressBar" max="100" value="0"></progress>
+    <div class="operation-progress-footer">
+      <span id="documentIndexProgressCurrent"></span>
+      <button id="btnCancelDocumentIndex" class="operation-cancel-btn">취소</button>
+      <button id="btnPauseDocumentIndex" class="operation-cancel-btn">일시정지</button>
+      <button id="btnResumeDocumentIndex" class="operation-cancel-btn hidden">재개</button>
+    </div>
+  </div>
+
+  <div id="documentIndexSettings" class="modal-overlay hidden">
+    <div class="properties-dialog document-index-settings-dialog">
+      <header class="modal-header">
+        <span class="modal-title"><i data-lucide="shield-check" class="modal-title-icon"></i> 색인·개인정보 설정</span>
+        <button id="btnCloseDocumentIndexSettings" class="modal-close-btn" title="닫기"><i data-lucide="x"></i></button>
+      </header>
+      <div class="modal-content">
+        <label class="settings-row"><span>자동 색인</span><input type="checkbox" id="documentIndexAutoEnabled"></label>
+        <label class="settings-row"><span>전체 동기화 주기(분)</span><input type="number" id="documentIndexInterval" min="5" max="1440" step="1"></label>
+        <label class="settings-row"><span>동시 처리 수</span><input type="number" id="documentIndexConcurrency" min="1" max="4" step="1"></label>
+        <label class="settings-row settings-column"><span>색인 DB 위치</span><input type="text" id="documentIndexDatabasePath" spellcheck="false"></label>
+        <label class="settings-row settings-column"><span>감시 대상 폴더(한 줄에 하나)</span><textarea id="documentIndexWatchRoots" rows="4" spellcheck="false"></textarea></label>
+        <label class="settings-row settings-column"><span>색인 제외 폴더(한 줄에 하나)</span><textarea id="documentIndexExcludedRoots" rows="4" spellcheck="false"></textarea></label>
+        <p class="settings-note">본문은 이 PC의 암호화된 색인 DB에만 저장되며 외부 서버로 전송되지 않습니다. 회사·개인정보 문서는 제외 폴더를 지정하십시오.</p>
+        <div class="settings-history">
+          <div class="settings-history-title">최근 파일 작업</div>
+          <div id="operationHistoryList" class="settings-history-list"></div>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button id="btnClearDocumentIndex" class="modal-btn">색인 전체 삭제</button>
+        <button id="btnSaveDocumentIndexSettings" class="modal-btn primary-btn">저장</button>
+      </footer>
+    </div>
+  </div>
+
   <!-- 토스트 알림창 -->
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden"><span id="toastMessage"></span><button id="toastAction" class="toast-action hidden">실행 취소</button></div>
 
   <script type="module" src="/app.js"></script>
 </body>

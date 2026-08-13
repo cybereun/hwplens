@@ -1,6 +1,6 @@
 {
   "name": "hwplens",
-  "version": "1.0.4",
+  "version": "1.0.8",
   "description": "HWP Document Explorer & Previewer",
   "main": "main.js",
   "scripts": {
@@ -8,12 +8,14 @@
     "start": "electron .",
     "dev": "nodemon server.js",
     "test": "node --test",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "verify:dist": "node verify-dist.js"
   },
   "dependencies": {
     "@rhwp/core": "^0.7.15",
     "electron-updater": "^6.8.9",
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "sql.js": "^1.14.1"
   },
   "devDependencies": {
     "electron": "^30.0.0",
@@ -29,7 +31,9 @@
     "artifactName": "HwpLens-Setup-${version}.${ext}",
     "win": {
       "target": "nsis",
-      "icon": "public/icons/icon.ico"
+      "icon": "public/icons/icon.ico",
+      "publisherName": "cybereun",
+      "signingHashAlgorithms": ["sha256"]
     },
     "nsis": {
       "oneClick": false,
@@ -45,6 +49,22 @@
         "provider": "github",
         "owner": "cybereun",
         "repo": "hwplens"
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "hwp",
+        "name": "HwpLens.Hwp",
+        "description": "HwpLens HWP 문서",
+        "role": "Editor",
+        "icon": "public/icons/icon.ico"
+      },
+      {
+        "ext": "hwpx",
+        "name": "HwpLens.Hwpx",
+        "description": "HwpLens HWPX 문서",
+        "role": "Editor",
+        "icon": "public/icons/icon.ico"
       }
     ]
   },
