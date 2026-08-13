@@ -9,11 +9,11 @@ const { verifyDistArtifacts } = require('../verify-dist');
 test('deployment verifier validates the versioned installer metadata', async () => {
   const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'hwplens-dist-'));
   try {
-    await fs.promises.writeFile(path.join(tempDir, 'HwpLens-Setup-1.0.8.exe'), 'installer');
-    await fs.promises.writeFile(path.join(tempDir, 'HwpLens-Setup-1.0.8.exe.blockmap'), '{}');
-    await fs.promises.writeFile(path.join(tempDir, 'latest.yml'), 'version: 1.0.8\npath: HwpLens-Setup-1.0.8.exe\n');
-    const result = await verifyDistArtifacts({ distDir: tempDir, version: '1.0.8' });
-    assert.equal(result.version, '1.0.8');
+    await fs.promises.writeFile(path.join(tempDir, 'HwpLens-Setup-1.0.9.exe'), 'installer');
+    await fs.promises.writeFile(path.join(tempDir, 'HwpLens-Setup-1.0.9.exe.blockmap'), '{}');
+    await fs.promises.writeFile(path.join(tempDir, 'latest.yml'), 'version: 1.0.9\npath: HwpLens-Setup-1.0.9.exe\n');
+    const result = await verifyDistArtifacts({ distDir: tempDir, version: '1.0.9' });
+    assert.equal(result.version, '1.0.9');
     assert.equal(result.signed, false);
   } finally {
     await fs.promises.rm(tempDir, { recursive: true, force: true });

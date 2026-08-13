@@ -6,12 +6,12 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('v1.0.8 exposes persistent body search and incremental index APIs', () => {
+test('v1.0.9 exposes persistent body search and incremental index APIs', () => {
   const server = read('server.js');
   const index = read('document-index.js');
   const packageJson = JSON.parse(read('package.json'));
 
-  assert.equal(packageJson.version, '1.0.8');
+  assert.equal(packageJson.version, '1.0.9');
   assert.ok(packageJson.dependencies['sql.js']);
   assert.match(index, /sql\.js/);
   assert.match(server, /\/api\/document-index\/files/);
@@ -23,7 +23,7 @@ test('v1.0.8 exposes persistent body search and incremental index APIs', () => {
   assert.match(server, /createDocumentIndex/);
 });
 
-test('v1.0.8 renders only visible document pages and supports document actions', () => {
+test('v1.0.9 renders only visible document pages and supports document actions', () => {
   const html = read('public/index.html');
   const app = read('public/app.js');
   const searchUtils = read('public/search-utils.js');
@@ -52,7 +52,7 @@ test('v1.0.8 renders only visible document pages and supports document actions',
   assert.match(app, /evictFarRenderedPages/);
 });
 
-test('v1.0.8 supports Windows file opening, recent documents, tabs and bookmarks', () => {
+test('v1.0.9 supports Windows file opening, recent documents, tabs and bookmarks', () => {
   const html = read('public/index.html');
   const app = read('public/app.js');
   const main = read('main.js');

@@ -5,6 +5,13 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 const { configureAutoUpdater } = require('./updater');
 
+// 일부 Windows 환경에서는 GPU 프로세스가 필요한 시스템 DLL을 찾지 못해
+// Electron 전체가 시작 직후 종료될 수 있다. 파일 탐색·문서 미리보기의
+// 신뢰성을 우선해 앱 시작 전에 하드웨어 가속을 끈다.
+if (process.platform === 'win32') {
+  app.disableHardwareAcceleration();
+}
+
 let mainWindow;
 let updateManager;
 let pendingOpenPaths = collectDocumentPaths(process.argv);

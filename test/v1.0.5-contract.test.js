@@ -14,12 +14,12 @@ test('v1.0.5 exposes safe batch file operations', () => {
   assert.match(server, /restoreFromRecycleBin/);
 });
 
-test('v1.0.8 keeps the v1.0.5 explorer actions working', () => {
+test('v1.0.9 keeps the v1.0.5 explorer actions working', () => {
   const html = read('public/index.html');
   const app = read('public/app.js');
   const packageJson = JSON.parse(read('package.json'));
 
-  assert.equal(packageJson.version, '1.0.8');
+  assert.equal(packageJson.version, '1.0.9');
   assert.doesNotMatch(html, /id="btnNew" class="toolbar-btn disabled"/);
   assert.match(html, /id="operationProgress"/);
   assert.match(html, /id="conflictModal"/);

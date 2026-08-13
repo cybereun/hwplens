@@ -6,13 +6,13 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('v1.0.8 separates indexing from the renderer and supports durable job control', () => {
+test('v1.0.9 separates indexing from the renderer and supports durable job control', () => {
   const packageJson = JSON.parse(read('package.json'));
   const server = read('server.js');
   const worker = read('document-index-worker.js');
   const manager = read('index-job-manager.js');
 
-  assert.equal(packageJson.version, '1.0.8');
+  assert.equal(packageJson.version, '1.0.9');
   assert.deepEqual(packageJson.build.win.signingHashAlgorithms, ['sha256']);
   assert.match(server, /document-index\/jobs/);
   assert.match(server, /요청 JSON을 해석하지 못했습니다/);
@@ -23,7 +23,7 @@ test('v1.0.8 separates indexing from the renderer and supports durable job contr
   assert.match(manager, /pause|resume|cancel/);
 });
 
-test('v1.0.8 exposes FTS filters, settings, stable watchers and encrypted index storage', () => {
+test('v1.0.9 exposes FTS filters, settings, stable watchers and encrypted index storage', () => {
   const server = read('server.js');
   const index = read('document-index.js');
   const watch = read('document-watch.js');
@@ -39,7 +39,7 @@ test('v1.0.8 exposes FTS filters, settings, stable watchers and encrypted index 
   assert.match(settings, /watchRoots/);
 });
 
-test('v1.0.8 adds document text-layout search, settings controls and recovery history', () => {
+test('v1.0.9 adds document text-layout search, settings controls and recovery history', () => {
   const html = read('public/index.html');
   const app = read('public/app.js');
   const searchUtils = read('public/search-utils.js');
@@ -55,5 +55,6 @@ test('v1.0.8 adds document text-layout search, settings controls and recovery hi
   assert.match(html, /documentIndexWatchRoots/);
   assert.match(app, /saveDocumentIndexRoots|startDocumentIndexWatchers/);
   assert.match(app, /addEventListener\('resync'/);
+  assert.match(main, /disableHardwareAcceleration/);
   assert.deepEqual(packageJson.build.win.signingHashAlgorithms, ['sha256']);
 });
